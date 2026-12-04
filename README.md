@@ -4,6 +4,7 @@ Launcher Android (Kotlin, AGP 9, Gradle 9.8.2) au style MIUI, développé pas à
 
 ## Fonctionnalités
 
+- Vrai launcher : demande du rôle HOME au premier lancement, répond à la touche accueil (retour à la première page, tiroir fermé), compatible navigation par gestes et par boutons (insets edge-to-edge, IME géré)
 - Écran d'accueil : grille d'icônes sur badge blanc squircle, étiquettes semi-transparentes, pages horizontales avec indicateurs, fond d'écran système
 - Dossiers : aperçu 2×2 des apps contenues, clic pour ouvrir, ajout/retrait d'apps, renommage, suppression
 - Dock translucide en bas (ajout/retrait d'apps par appui long)

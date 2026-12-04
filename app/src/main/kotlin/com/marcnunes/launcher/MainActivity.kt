@@ -2,6 +2,7 @@ package com.marcnunes.launcher
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
@@ -19,8 +20,12 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.viewpager2.widget.ViewPager2
 import kotlin.math.abs
+import kotlin.math.max
 
 class MainActivity : Activity(), HomeListener, DrawerAdapter.Listener {
 
@@ -42,6 +47,7 @@ class MainActivity : Activity(), HomeListener, DrawerAdapter.Listener {
     private lateinit var sortToggle: ImageView
     private var drawerOpen = false
     private var colorSort = false
+    private var rolePrompted = false
 
     private val gestureDetector by lazy {
         GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
@@ -65,6 +71,10 @@ class MainActivity : Activity(), HomeListener, DrawerAdapter.Listener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        applyInsets(findViewById(R.id.root))
+        applyInsets(findViewById(R.id.drawer_content))
 
         allApps = loadApps()
         appByKey = allApps.associateBy { it.key() }
@@ -106,6 +116,13 @@ class MainActivity : Activity(), HomeListener, DrawerAdapter.Listener {
         renderDock()
         rebuildPages()
         refreshDrawer()
+        maybePromptDefaultLauncher()
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (drawerOpen) closeDrawer()
+        pager.post { pager.setCurrentItem(0, false) }
     }
 
     override fun onResume() {
@@ -452,6 +469,33 @@ class MainActivity : Activity(), HomeListener, DrawerAdapter.Listener {
                 .forEach { rows.add(DrawerAdapter.Row.App(it)) }
         }
         return rows
+    }
+
+    private fun applyInsets(view: View) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { target, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+                        or WindowInsetsCompat.Type.displayCutout()
+            )
+            val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            target.setPadding(bars.left, bars.top, bars.right, max(bars.bottom, imeBottom))
+            insets
+        }
+    }
+
+    private fun maybePromptDefaultLauncher() {
+        if (rolePrompted) return
+        try {
+            val roleManager = getSystemService(RoleManager::class.java) ?: return
+            if (roleManager.isRoleAvailable(RoleManager.ROLE_HOME) &&
+                !roleManager.isRoleHeld(RoleManager.ROLE_HOME)
+            ) {
+                rolePrompted = true
+                startActivity(roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME))
+            }
+        } catch (e: Exception) {
+            rolePrompted = true
+        }
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
