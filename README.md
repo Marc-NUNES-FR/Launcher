@@ -1,7 +1,14 @@
 # Launcher
 
-Launcher Android minimal (Kotlin, AGP 9, Gradle 9.8.2), développé pas à pas.
-Écran d'accueil avec grille des applications installées, fond d'écran système et lancement au clic.
+Launcher Android (Kotlin, AGP 9, Gradle 9.8.2) au style MIUI, développé pas à pas.
+
+## Fonctionnalités
+
+- Écran d'accueil : grille d'icônes sur badge blanc squircle, étiquettes semi-transparentes, pages horizontales avec indicateurs, fond d'écran système
+- Dossiers : aperçu 2×2 des apps contenues, clic pour ouvrir, ajout/retrait d'apps, renommage, suppression
+- Dock translucide en bas (ajout/retrait d'apps par appui long)
+- Tiroir d'applications : balayage vers le haut, grille 4 colonnes, recherche en bas, **regroupement par couleur** (bouton à gauche de la recherche)
+- Appui long sur une app : ouvrir, infos, dock, dossier, écran d'accueil
 
 ## Build
 
