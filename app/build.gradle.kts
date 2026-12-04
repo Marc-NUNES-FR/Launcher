@@ -64,8 +64,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (keystorePropertiesFile.exists() || hasSigningVars()) {
-                signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (keystorePropertiesFile.exists() || hasSigningVars()) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn("No signing config found; release APK will be signed with the debug key.")
+                signingConfigs.getByName("debug")
             }
         }
     }
