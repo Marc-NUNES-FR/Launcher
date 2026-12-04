@@ -701,6 +701,19 @@ fun setBlurEffects(context: Context, enabled: Boolean) {
     prefs.edit().putBoolean(KEY_BLUR_EFFECTS, enabled).apply()
 }
 
+// EXPERIMENTAL: always-on-top frame counter (fps + worst frame time) for diagnosing jank.
+private const val KEY_FPS_OVERLAY = "experimental_fps_overlay"
+
+fun getFpsOverlayEnabled(context: Context): Boolean {
+    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    return prefs.getBoolean(KEY_FPS_OVERLAY, false)
+}
+
+fun setFpsOverlayEnabled(context: Context, enabled: Boolean) {
+    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    prefs.edit().putBoolean(KEY_FPS_OVERLAY, enabled).apply()
+}
+
 // EXPERIMENTAL (issue #89): lift the portrait lock (landscape layouts not optimized yet).
 private const val KEY_ALLOW_ROTATION = "experimental_allow_rotation"
 

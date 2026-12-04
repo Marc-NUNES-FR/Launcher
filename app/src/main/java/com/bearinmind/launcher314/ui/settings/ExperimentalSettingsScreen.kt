@@ -137,6 +137,16 @@ fun ExperimentalSettingsScreen(onBack: () -> Unit) {
                     com.bearinmind.launcher314.data.setFolderShrinkIcons(context, it)
                 }
             )
+            var fpsOverlay by remember { mutableStateOf(com.bearinmind.launcher314.data.getFpsOverlayEnabled(context)) }
+            SettingsToggleItem(
+                title = "FPS overlay",
+                subtitle = "Frame counter + worst frame time on the launcher (diagnosis aid)",
+                checked = fpsOverlay,
+                onCheckedChange = {
+                    fpsOverlay = it
+                    com.bearinmind.launcher314.data.setFpsOverlayEnabled(context, it)
+                }
+            )
             var wallpaperAccent by remember { mutableStateOf(getWallpaperAccentEnabled(context)) }
             SettingsToggleItem(
                 title = "Wallpaper accent",

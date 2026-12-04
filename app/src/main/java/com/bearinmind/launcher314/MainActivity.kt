@@ -10,6 +10,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -821,22 +823,32 @@ fun MainScreen(
             startDestination = startDestination
         ) {
             composable("launcher") {
-                // Combined launcher + drawer with swipe gesture
-                LauncherWithDrawer(
-                    onSettingsClick = {
-                        navController.navigateSafely("settings")
-                    },
-                    onWidgetsClick = {
-                        // Check permission before navigating to widgets
-                        activity?.checkWidgetPermissionAndNavigate {
-                            navController.navigateSafely("widgets")
-                        } ?: navController.navigateSafely("widgets")
-                    },
-                    openDrawerOnStart = openDrawerOnStart,
-                    widgetRefreshTrigger = activity?.widgetAddedTrigger?.intValue ?: 0,
-                    homeButtonTrigger = homeButtonTrigger,
-                    openDrawerTrigger = openDrawerTrigger
-                )
+                androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+                    // Combined launcher + drawer with swipe gesture
+                    LauncherWithDrawer(
+                        onSettingsClick = {
+                            navController.navigateSafely("settings")
+                        },
+                        onWidgetsClick = {
+                            // Check permission before navigating to widgets
+                            activity?.checkWidgetPermissionAndNavigate {
+                                navController.navigateSafely("widgets")
+                            } ?: navController.navigateSafely("widgets")
+                        },
+                        openDrawerOnStart = openDrawerOnStart,
+                        widgetRefreshTrigger = activity?.widgetAddedTrigger?.intValue ?: 0,
+                        homeButtonTrigger = homeButtonTrigger,
+                        openDrawerTrigger = openDrawerTrigger
+                    )
+                    // Experimental frame counter — top-center, under the status bar.
+                    if (com.bearinmind.launcher314.data.getFpsOverlayEnabled(context)) {
+                        com.bearinmind.launcher314.ui.components.FpsOverlay(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = 36.dp)
+                        )
+                    }
+                }
             }
             composable("widgets") {
                 com.bearinmind.launcher314.ui.theme.DarkScreenTheme {
