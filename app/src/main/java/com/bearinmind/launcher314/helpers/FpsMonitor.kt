@@ -27,22 +27,24 @@ object FpsMonitor {
     private var lastFrameNanos = 0L
     private var worst = 0f
 
-    private val callback = Choreographer.FrameCallback { nanos ->
-        if (!running) return@FrameCallback
-        if (lastFrameNanos != 0L) {
-            val ms = (nanos - lastFrameNanos) / 1_000_000f
-            if (ms > worst) worst = ms
-            frames++
+    private val callback = object : Choreographer.FrameCallback {
+        override fun doFrame(nanos: Long) {
+            if (!running) return
+            if (lastFrameNanos != 0L) {
+                val ms = (nanos - lastFrameNanos) / 1_000_000f
+                if (ms > worst) worst = ms
+                frames++
+            }
+            lastFrameNanos = nanos
+            if (nanos - windowStartNanos >= 1_000_000_000L) {
+                fps = frames
+                worstFrameMs = worst
+                frames = 0
+                worst = 0f
+                windowStartNanos = nanos
+            }
+            Choreographer.getInstance().postFrameCallback(this)
         }
-        lastFrameNanos = nanos
-        if (nanos - windowStartNanos >= 1_000_000_000L) {
-            fps = frames
-            worstFrameMs = worst
-            frames = 0
-            worst = 0f
-            windowStartNanos = nanos
-        }
-        Choreographer.getInstance().postFrameCallback(callback)
     }
 
     fun start() {
