@@ -1040,32 +1040,54 @@ fun LauncherWithDrawer(
         } else if (customWallpaperPath != null) {
             // Base user wallpaper-blur + a depth ramp tied to the first 40% of the
             // swipe (Launcher3 BLUR_MANUAL 0->0.4), so the wallpaper softens as the
-            // drawer takes over. Radius computed at DRAW time (state read inside the
-            // graphicsLayer lambda) so dragging doesn't recompose the image.
-            coil.compose.AsyncImage(
-                model = java.io.File(customWallpaperPath),
-                contentDescription = null,
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(
-                        if (android.os.Build.VERSION.SDK_INT >= 31) {
-                            Modifier.graphicsLayer {
-                                // Reduced or blur off: keep the base blur, drop the per-frame swipe ramp (issues #111, #120).
+            // drawer takes over. The blur is PRE-RENDERED once on a background thread
+            // (WallpaperBlurCache) and stacked/crossfaded as a plain image layer — the
+            // old per-frame full-screen BlurEffect re-blurred the wallpaper on every
+            // drag frame and was the main source of the "15 fps" drawer feel.
+            val needsPreBlur = android.os.Build.VERSION.SDK_INT >= 31 &&
+                (wallpaperBlurPercent > 0 || depthBlur)
+            val blurredWallpaper by androidx.compose.runtime.produceState<android.graphics.Bitmap?>(
+                null, customWallpaperPath, wallpaperCacheVersion
+            ) {
+                if (needsPreBlur) {
+                    value = com.bearinmind.launcher314.helpers.WallpaperBlurCache.blurred(context, customWallpaperPath)
+                }
+            }
+            val wallpaperModel = remember(customWallpaperPath, wallpaperCacheVersion) {
+                java.io.File(customWallpaperPath)
+            }
+            val preBlurred = blurredWallpaper
+            if (wallpaperBlurPercent > 0 && preBlurred != null) {
+                // Static base blur: the pre-blurred layer alone — zero per-frame cost.
+                androidx.compose.foundation.Image(
+                    bitmap = preBlurred.asImageBitmap(),
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                coil.compose.AsyncImage(
+                    model = wallpaperModel,
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                // Depth ramp: crossfade the pre-blurred copy in (draw-phase alpha,
+                // no per-frame re-blur). Blur off / reduced: sharp image only.
+                if (depthBlur && android.os.Build.VERSION.SDK_INT >= 31 && preBlurred != null) {
+                    androidx.compose.foundation.Image(
+                        bitmap = preBlurred.asImageBitmap(),
+                        contentDescription = null,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
                                 val pr = (1f - (effectiveSwipeY / drawerRangePx)).coerceIn(0f, 1f)
-                                val ph = if (!depthBlur) 0f else (pr / 0.4f).coerceIn(0f, 1f)
-                                val r = wallpaperBlurPercent / 100f * 25.dp.toPx() + ph * 22.dp.toPx()
-                                renderEffect = if (r > 0.5f) {
-                                    androidx.compose.ui.graphics.BlurEffect(
-                                        radiusX = r,
-                                        radiusY = r,
-                                        edgeTreatment = androidx.compose.ui.graphics.TileMode.Clamp
-                                    )
-                                } else null
+                                alpha = (pr / 0.4f).coerceIn(0f, 1f)
                             }
-                        } else Modifier
                     )
-            )
+                }
+            }
         }
 
         // Dim overlay applies to BOTH custom and system wallpaper. Keep it behind the
@@ -1465,12 +1487,12 @@ fun LauncherWithDrawer(
                         val s = if (reduceAnimations) 1f else 1f - 0.08f * ph   // 1.0 -> 0.92
                         scaleX = s
                         scaleY = s
-                        renderEffect = if (depthBlur && Build.VERSION.SDK_INT >= 31 && ph > 0.001f) {
-                            val r = ph * 30.dp.toPx()            // 0 -> 30dp depth blur
-                            androidx.compose.ui.graphics.BlurEffect(
-                                r, r, androidx.compose.ui.graphics.TileMode.Clamp
-                            )
-                        } else null
+                        // Per-frame full-screen GPU blur removed: re-blurring the ENTIRE
+                        // home tree (icons + widgets) on every drag frame (0 -> 30dp) was
+                        // the single biggest frame-time cost of the swipe — the "15 fps"
+                        // feel. The fade + scale dissolve stays; the depth reads from the
+                        // wallpaper's pre-blurred crossfade behind the transparent drawer.
+                        renderEffect = null
                     }
                 }
         ) {
