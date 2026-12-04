@@ -1,0 +1,13 @@
+[versions]
+androidx-core = "1.17.0"
+gradlePlugins-agp = "9.5.1"
+app-build-compileSDKVersion = "37"
+app-build-targetSDK = "36"
+app-build-minimumSDK = "29"
+app-build-javaVersion = "VERSION_17"
+
+[libraries]
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
+
+[plugins]
+android = { id = "com.android.application", version.ref = "gradlePlugins-agp" }
