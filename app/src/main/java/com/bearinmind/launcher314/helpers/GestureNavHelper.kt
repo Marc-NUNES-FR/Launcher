@@ -28,7 +28,7 @@ object GestureNavHelper {
     fun navigationMode(context: Context): Int? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             try {
-                Settings.Secure.getInt(context.contentResolver, Settings.Secure.NAVIGATION_MODE)
+                Settings.Secure.getInt(context.contentResolver, "navigation_mode")
             } catch (_: Exception) {
                 null
             }

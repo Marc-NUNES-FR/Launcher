@@ -783,7 +783,7 @@ fun AppDrawerScreen(
                         val keys = colorSortKeys
                         val cmp = compareBy<AppInfo> {
                             com.bearinmind.launcher314.data.DrawerColorSort.sortKey(
-                                keys[com.bearinmind.launcher314.data.lastOpenedKey(it.packageName, it.userSerial)]
+                                keys[com.bearinmind.launcher314.data.lastOpenedKey(it.packageName, it.userSerial)] ?: 0
                             )
                         }.thenBy { it.name.lowercase() }
                         if (isSortAscending) searched.sortedWith(cmp) else searched.sortedWith(cmp.reversed())
