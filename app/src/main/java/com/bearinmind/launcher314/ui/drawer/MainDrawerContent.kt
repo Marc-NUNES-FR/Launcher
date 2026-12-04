@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.GetApp
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SortByAlpha
@@ -747,6 +748,7 @@ internal fun MainDrawerContent(
                                                                 SortOption.NAME -> Icons.Outlined.SortByAlpha
                                                                 SortOption.INSTALLED -> Icons.Outlined.GetApp
                                                                 SortOption.SIZE -> Icons.Outlined.Storage
+                                                                SortOption.COLOR -> Icons.Outlined.Palette
                                                             },
                                                             contentDescription = null,
                                                             modifier = Modifier.size(if (isSelected) 28.dp else 24.dp),
@@ -1115,6 +1117,13 @@ internal fun MainDrawerContent(
                                         is AppInfo -> "app_${cellItem.packageName}_u${cellItem.userSerial ?: 0}"
                                         is AppFolder -> "folder_${cellItem.id}"
                                         else -> "empty_${pageIndex}_$idx"
+                                    }
+                                },
+                                contentType = { idx ->
+                                    when (if (idx < pageItems.size) pageItems[idx] else null) {
+                                        is AppFolder -> "folder"
+                                        is AppInfo -> "app"
+                                        else -> "empty"
                                     }
                                 }
                             ) { idx ->

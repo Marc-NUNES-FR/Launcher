@@ -12,7 +12,8 @@ enum class SortOption(val displayName: String) {
     UPDATED("Updated"),
     NAME("Name"),
     INSTALLED("Installed"),
-    SIZE("Size")
+    SIZE("Size"),
+    COLOR("Color")
 }
 
 // Data classes

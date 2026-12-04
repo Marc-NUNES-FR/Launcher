@@ -1188,4 +1188,22 @@ fun MainScreen(
                 }
             }
     }
+
+    // Gesture navigation force-disabled by the system (third-party HOME, some
+    // Android builds) — explain once and hand over the ADB recovery command.
+    if (isLauncherMode && startDestination == "launcher") {
+        var showGestureNavHint by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            showGestureNavHint = com.bearinmind.launcher314.helpers.GestureNavHelper.shouldShowHint(context)
+        }
+        if (showGestureNavHint) {
+            com.bearinmind.launcher314.ui.components.GestureNavHintDialog(
+                adbCommand = com.bearinmind.launcher314.helpers.GestureNavHelper.ADB_ENABLE_GESTURAL,
+                onDismiss = {
+                    showGestureNavHint = false
+                    com.bearinmind.launcher314.helpers.GestureNavHelper.dismissHint(context)
+                }
+            )
+        }
+    }
 }

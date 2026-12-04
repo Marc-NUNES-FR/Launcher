@@ -691,6 +691,16 @@ fun AppDrawerScreen(
             selectedProfile = com.bearinmind.launcher314.helpers.ProfileType.PERSONAL
         }
     }
+    // Color sort keys — decoded off the main thread (one tiny bitmap per icon)
+    // and cached on disk, so picking Color never janks the drawer open. Only
+    // computed while Color is the active sort; until it resolves, apps fall
+    // back to the name order baked into the tiebreak.
+    val colorSortKeys by produceState<Map<String, Int>>(emptyMap(), renamedApps, currentSortOption) {
+        if (currentSortOption == SortOption.COLOR) {
+            value = com.bearinmind.launcher314.data.DrawerColorSort.keys(context, renamedApps)
+        }
+    }
+
     val filteredApps by remember {
         derivedStateOf {
             val availableApps = if (searchQuery.isBlank()) {
@@ -768,6 +778,16 @@ fun AppDrawerScreen(
                     SortOption.INSTALLED -> if (isSortAscending) searched.sortedBy { it.installTime } else searched.sortedByDescending { it.installTime }
                     SortOption.UPDATED -> if (isSortAscending) searched.sortedBy { it.lastUpdateTime } else searched.sortedByDescending { it.lastUpdateTime }
                     SortOption.SIZE -> if (isSortAscending) searched.sortedBy { it.sizeBytes } else searched.sortedByDescending { it.sizeBytes }
+                    // Hue-bucket order around the color wheel, dark → light; grayscale after, name as tiebreak.
+                    SortOption.COLOR -> {
+                        val keys = colorSortKeys
+                        val cmp = compareBy<AppInfo> {
+                            com.bearinmind.launcher314.data.DrawerColorSort.sortKey(
+                                keys[com.bearinmind.launcher314.data.lastOpenedKey(it.packageName, it.userSerial)]
+                            )
+                        }.thenBy { it.name.lowercase() }
+                        if (isSortAscending) searched.sortedWith(cmp) else searched.sortedWith(cmp.reversed())
+                    }
                     SortOption.MANUAL -> if (isSortAscending) searched.sortedBy { it.name.lowercase() } else searched.sortedByDescending { it.name.lowercase() }
                 }
             }
@@ -925,7 +945,7 @@ fun AppDrawerScreen(
         // Folders follow the app sort dropdown; MANUAL falls back to alphabetical
         // on the app side too, so folders match.
         val sortedDisplayFolders = if (!sortFoldersEnabled) displayFolders else when (currentSortOption) {
-            SortOption.NAME, SortOption.MANUAL -> if (isSortAscending)
+            SortOption.NAME, SortOption.MANUAL, SortOption.COLOR -> if (isSortAscending)
                 displayFolders.sortedBy { it.name.lowercase() }
                 else displayFolders.sortedByDescending { it.name.lowercase() }
             SortOption.SIZE -> {
