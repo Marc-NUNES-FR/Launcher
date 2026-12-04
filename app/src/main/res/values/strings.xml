@@ -1,28 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Launcher</string>
-    <string name="search_hint">Rechercher des applications</string>
-    <string name="sort_by_color">Grouper les icônes par couleur</string>
-    <string name="empty_home">Écran d\'accueil vide — balaye vers le haut pour ouvrir le tiroir</string>
-    <string name="menu_open">Ouvrir</string>
-    <string name="menu_app_info">Infos de l\'app</string>
-    <string name="menu_add_dock">Ajouter au dock</string>
-    <string name="menu_remove_dock">Retirer du dock</string>
-    <string name="menu_new_folder">Nouveau dossier</string>
-    <string name="menu_remove_home">Retirer de l\'écran d\'accueil</string>
-    <string name="menu_add_home">Ajouter à l\'écran d\'accueil</string>
-    <string name="menu_rename">Renommer</string>
-    <string name="menu_delete_folder">Supprimer le dossier</string>
-    <string name="folder_default">Dossier</string>
-    <string name="folder_pick_apps">Applications du dossier</string>
-    <string name="folder_edit_apps">Ajouter / retirer des applications</string>
-    <string name="color_red">Rouges</string>
-    <string name="color_orange">Oranges</string>
-    <string name="color_yellow">Jaunes</string>
-    <string name="color_green">Verts</string>
-    <string name="color_cyan">Cyans</string>
-    <string name="color_blue">Bleus</string>
-    <string name="color_purple">Violets</string>
-    <string name="color_pink">Roses</string>
-    <string name="color_gray">Gris</string>
+    <string name="accessibility_service_description">Used only to lock the screen when you use the double-tap-to-lock gesture on the home screen. Android requires an accessibility service to perform the screen-lock action. Launcher314 does not read screen content or collect, store, or share any personal data through this service.</string>
+    <string name="lock_service_description">Allows Launcher314 to lock the screen when you double-tap on the home screen.</string>
 </resources>

@@ -1,15 +1,15 @@
 # Launcher
 
-Launcher Android (Kotlin, AGP 9, Gradle 9.8.2) au style MIUI, développé pas à pas.
+Launcher Android (Kotlin + Jetpack Compose), construit sur la base
+[Launcher314](https://github.com/bearinmindcat/Launcher314) (GPL-3.0), personnalisé et adapté.
 
-## Fonctionnalités
+## Fonctionnalités (issues de la base Launcher314)
 
-- Vrai launcher : demande du rôle HOME au premier lancement, répond à la touche accueil (retour à la première page, tiroir fermé), compatible navigation par gestes et par boutons (insets edge-to-edge, IME géré)
-- Écran d'accueil : grille d'icônes sur badge blanc squircle, étiquettes semi-transparentes, pages horizontales avec indicateurs, fond d'écran système
-- Dossiers : aperçu 2×2 des apps contenues, clic pour ouvrir, ajout/retrait d'apps, renommage, suppression
-- Dock translucide en bas (ajout/retrait d'apps par appui long)
-- Tiroir d'applications : balayage vers le haut, grille 4 colonnes, recherche en bas, **regroupement par couleur** (bouton à gauche de la recherche)
-- Appui long sur une app : ouvrir, infos, dock, dossier, écran d'accueil
+- Écran d'accueil et tiroir d'applications entièrement personnalisables (colonnes, lignes, taille d'icônes, polices)
+- Mode tiroir défilant ou paginé, groupement, recherche
+- Widgets, raccourcis, dossiers
+- Personnalisation en un seul écran avec aperçus avant application
+- Compatible navigation par gestes et par boutons, minSdk 24 (Android 7+)
 
 ## Build
 
@@ -19,14 +19,24 @@ Launcher Android (Kotlin, AGP 9, Gradle 9.8.2) au style MIUI, développé pas à
 
 L'APK se trouve dans `app/build/outputs/apk/debug/`.
 
+## Signature
+
+- Local : fichier `keystore.properties` (storeFile, storePassword, keyAlias, keyPassword)
+- CI : variables d'environnement `SIGNING_KEYSTORE_BASE64`, `SIGNING_KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`
+- Sans les deux : l'APK release est signé avec la clé debug (installable)
+
 ## CI
 
-Les workflows de [Marc-Camera](https://github.com/Marc-NUNES-FR/Marc-Camera) sont repris :
+Workflows repris de [Marc-Camera](https://github.com/Marc-NUNES-FR/Marc-Camera) :
 
 - `build-apk.yml` — build APK debug + release à chaque push/PR
 - `release-apk.yml` — release (APK + archives) sur tag `v*`
 - `backup-apk.yml` — sauvegarde nocturne de l'APK debug sur la branche `backup`
-- `night-maintenance.yml` — orchestration des tâches de nuit (2h00 UTC)
-- `cleanup-workflow-runs.yml` / `cleanup-merged-pr-branches.yml` — nettoyage
-- `greetings.yml` — message de bienvenue aux nouveaux contributeurs
-- `crowdin-sync.yml` / `crowdin-unapprove.yml` — traductions Crowdin (nécessitent un `crowdin.yml` et le secret `CROWDIN_PERSONAL_TOKEN` avant activation)
+- `night-maintenance.yml` — orchestration des tâches de nuit
+- `cleanup-workflow-runs.yml` / `cleanup-merged-pr-branches.yml` / `greetings.yml`
+- `crowdin-sync.yml` / `crowdin-unapprove.yml` — nécessitent un `crowdin.yml` et `CROWDIN_PERSONAL_TOKEN` avant activation
+
+## Licence
+
+GPL-3.0 — voir [LICENSE](LICENSE). Basé sur [Launcher314](https://github.com/bearinmindcat/Launcher314)
+de bearinmindcat, sous licence GNU GPL v3.0.

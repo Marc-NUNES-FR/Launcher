@@ -1,8 +1,10 @@
-import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
-    alias(libs.plugins.android)
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("kotlin-kapt")
+    id("org.jetbrains.kotlin.plugin.serialization") version "1.9.0"
 }
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -11,53 +13,41 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
-fun hasSigningVars(): Boolean {
-    return providers.environmentVariable("SIGNING_KEY_ALIAS").orNull != null
-            && providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull != null
-            && providers.environmentVariable("SIGNING_STORE_FILE").orNull != null
-            && providers.environmentVariable("SIGNING_STORE_PASSWORD").orNull != null
-}
-
-base {
-    archivesName = "launcher"
-}
+fun hasSigningVars(): Boolean =
+    System.getenv("SIGNING_KEY_ALIAS") != null &&
+        System.getenv("SIGNING_KEY_PASSWORD") != null &&
+        System.getenv("SIGNING_STORE_FILE") != null &&
+        System.getenv("SIGNING_STORE_PASSWORD") != null
 
 android {
-    namespace = project.property("APP_ID").toString()
-    compileSdk = libs.versions.app.build.compileSDKVersion.get().toInt()
+    namespace = "com.bearinmind.launcher314"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = project.property("APP_ID").toString()
-        minSdk = libs.versions.app.build.minimumSDK.get().toInt()
-        targetSdk = libs.versions.app.build.targetSDK.get().toInt()
-        versionName = project.property("VERSION_NAME").toString()
-        versionCode = project.property("VERSION_CODE").toString().toInt()
+        applicationId = "com.marcnunes.launcher"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 41
+        versionName = "0.3.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        vectorDrawables {
+            useSupportLibrary = true
+        }
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
-            register("release") {
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
+        create("release") {
+            if (keystorePropertiesFile.exists()) {
                 storeFile = file(keystoreProperties.getProperty("storeFile"))
                 storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
             }
-        } else if (hasSigningVars()) {
-            register("release") {
-                keyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS").get()
-                keyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD").get()
-                storeFile = file(providers.environmentVariable("SIGNING_STORE_FILE").get())
-                storePassword = providers.environmentVariable("SIGNING_STORE_PASSWORD").get()
-            }
-        } else {
-            logger.warn("Warning: No signing config found. Build will be unsigned.")
         }
     }
 
     buildTypes {
-        debug {
-            applicationIdSuffix = ".debug"
-        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -73,29 +63,69 @@ android {
         }
     }
 
-    sourceSets {
-        getByName("main").java.directories.add("src/main/kotlin")
-    }
-
     compileOptions {
-        val currentJavaVersionFromLibs =
-            JavaVersion.valueOf(libs.versions.app.build.javaVersion.get())
-        sourceCompatibility = currentJavaVersionFromLibs
-        targetCompatibility = currentJavaVersionFromLibs
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
     }
-
-    dependenciesInfo {
-        includeInApk = false
+    kotlinOptions {
+        jvmTarget = "1.8"
     }
-
-    lint {
-        checkReleaseBuilds = false
-        abortOnError = true
-        warningsAsErrors = false
+    buildFeatures {
+        compose = true
+    }
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.4"
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
     }
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.viewpager2)
+    implementation("androidx.compose.material:material-icons-extended:1.5.4")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
+
+    implementation("androidx.core:core-ktx:1.12.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
+    implementation("androidx.activity:activity-compose:1.8.2")
+    implementation("androidx.compose.ui:ui:1.5.4")
+    implementation("androidx.compose.ui:ui-tooling-preview:1.5.4")
+    implementation("androidx.compose.material3:material3:1.1.2")
+    implementation("androidx.navigation:navigation-compose:2.7.6")
+
+    // Calendar library
+    implementation("com.kizitonwose.calendar:compose:2.4.0")
+
+    // Coil for async image loading (app icons)
+    implementation("io.coil-kt:coil-compose:2.5.0")
+
+    // Accompanist for drawable painter (wallpaper display)
+    implementation("com.google.accompanist:accompanist-drawablepainter:0.32.0")
+
+    // Date handling
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.5.0")
+
+    // ViewModel
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
+
+    // JSON Serialization for data persistence
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+
+    // Testing
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.5.4")
+    debugImplementation("androidx.compose.ui:ui-tooling:1.5.4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest:1.5.4")
+}
+
+// Disable ArtProfile tasks (baseline.prof causes reproducibility issues for F-Droid)
+tasks.whenTaskAdded {
+    if (name.contains("ArtProfile")) {
+        enabled = false
+    }
 }
