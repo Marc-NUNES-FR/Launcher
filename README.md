@@ -1,5 +1,7 @@
 # Launcher
 
+> 🇫🇷 | [🇬🇧](README.en.md) | [🇪🇸](README.es.md) | [🇧🇷](README.pt.md) | [🇩🇪](README.de.md) | [🇨🇳](README.zh.md) | [🇸🇪](README.sv.md) | [🇰🇷](README.ko.md) | [🇺🇦](README.uk.md)
+
 Launcher Android (Kotlin + Jetpack Compose), construit sur la base
 [Launcher314](https://github.com/bearinmindcat/Launcher314) (GPL-3.0), personnalisé et adapté.
 
